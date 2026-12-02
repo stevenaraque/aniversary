@@ -78,7 +78,7 @@ export default function Final({ onPrev, onReset }) {
         .final-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 700px; margin: 0 auto; }
         .final-gallery-item { aspect-ratio: 1; overflow: hidden; border-radius: 2px; position: relative; cursor: pointer; border: 1px solid rgba(212,175,55,0.06); }
         .final-gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
-        .final-gallery-item img { width: 100%; height: 100%; object-fit: contain; background: #0a0a0f; filter: sepia(0.12) brightness(0.88) contrast(1.04) saturate(0.9); transition: filter 0.6s, transform 0.8s cubic-bezier(0.22,1,0.36,1); }
+        .final-gallery-item img { width: 100%; height: 100%; object-fit: cover; filter: sepia(0.12) brightness(0.88) contrast(1.04) saturate(0.9); transition: filter 0.6s, transform 0.8s cubic-bezier(0.22,1,0.36,1); }
         .final-gallery-item:hover img { filter: sepia(0) brightness(0.98) contrast(1.08); transform: scale(1.04); }
         .final-gallery-item::after { content: ''; position: absolute; inset: 0; border: 1px solid rgba(220,20,60,0.08); border-radius: 2px; pointer-events: none; transition: border-color 0.4s, box-shadow 0.4s; }
         .final-gallery-item:hover::after { border-color: rgba(220,20,60,0.22); box-shadow: inset 0 0 12px rgba(220,20,60,0.06); }
