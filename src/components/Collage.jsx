@@ -61,6 +61,7 @@ function buildItems(photos) {
 export default function Collage({ photos = PLACEHOLDER_PHOTOS, onNext, onPrev }) {
   const items = useMemo(() => buildItems(photos), [photos])
   const [filter, setFilter] = useState('all')
+  const [page, setPage] = useState(0)
   const [selected, setSelected] = useState(null)
   const [isPressing, setIsPressing] = useState(false)
   const reduceMotion = useReducedMotion()
@@ -79,9 +80,16 @@ export default function Collage({ photos = PLACEHOLDER_PHOTOS, onNext, onPrev })
     [items, filter],
   )
 
+  const perPage = 12
+  const pageCount = Math.max(1, Math.ceil(visible.length / perPage))
+  const currentPage = Math.min(page, pageCount - 1)
   const total = visible.length
-  const goPrev = useCallback(() => setSelected((s) => (s - 1 + total) % total), [total])
-  const goNextPhoto = useCallback(() => setSelected((s) => (s + 1) % total), [total])
+  const pagedVisible = useMemo(
+    () => visible.slice(currentPage * perPage, (currentPage + 1) * perPage),
+    [visible, currentPage, perPage],
+  )
+  const goPrev = useCallback(() => setSelected((s) => (s - 1 + pagedVisible.length) % pagedVisible.length), [pagedVisible.length])
+  const goNextPhoto = useCallback(() => setSelected((s) => (s + 1) % pagedVisible.length), [pagedVisible.length])
   const close = useCallback(() => setSelected(null), [])
 
   useEffect(() => {
@@ -123,9 +131,9 @@ export default function Collage({ photos = PLACEHOLDER_PHOTOS, onNext, onPrev })
         @media(min-width:640px){.collage-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
         @media(min-width:768px){.collage-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
         @media(min-width:1024px){.collage-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
-        .collage-item{position:relative;border-radius:14px;overflow:hidden;cursor:pointer;isolation:isolate}
+        .collage-item{position:relative;border-radius:14px;overflow:hidden;cursor:pointer;isolation:isolate;background:#0a0a0f}
         .collage-item:hover{z-index:5}
-        .collage-item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .55s cubic-bezier(.16,1,.3,1),filter .45s ease;will-change:transform}
+        .collage-item img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .55s cubic-bezier(.16,1,.3,1),filter .45s ease;will-change:transform}
         .collage-item:hover img{transform:scale(1.06);filter:brightness(.72)}
         .collage-item .overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(5,5,5,.88) 100%);opacity:0;transition:opacity .35s ease;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;pointer-events:none}
         .collage-item:hover .overlay{opacity:1}
@@ -210,7 +218,7 @@ export default function Collage({ photos = PLACEHOLDER_PHOTOS, onNext, onPrev })
             return (
               <button
                 key={key}
-                onClick={() => setFilter(key)}
+                onClick={() => { setFilter(key); setPage(0) }}
                 className={`px-3.5 py-1.5 rounded-full text-[10px] sm:text-[11px] tracking-[0.2em] uppercase font-medium border transition-[background-color,border-color,color,box-shadow] duration-300 ${
                   active
                     ? 'bg-gold/15 border-gold/55 text-gold-light shadow-[0_0_18px_rgba(212,175,55,0.18)]'
@@ -233,7 +241,7 @@ export default function Collage({ photos = PLACEHOLDER_PHOTOS, onNext, onPrev })
           transition={{ duration: 0.35 }}
         >
           <AnimatePresence mode="popLayout">
-            {visible.map((item, i) => (
+            {pagedVisible.map((item, i) => (
               <motion.div
                 key={`${filter}-${item.id}`}
                 layout
@@ -262,6 +270,40 @@ export default function Collage({ photos = PLACEHOLDER_PHOTOS, onNext, onPrev })
           </p>
         )}
 
+        {pageCount > 1 && (
+          <motion.div
+            className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mt-6"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ ...springs.gentle, delay: 0.2 }}
+          >
+            <button
+              onClick={() => setPage(Math.max(0, currentPage - 1))}
+              disabled={currentPage === 0}
+              className="w-10 h-10 rounded-full glass flex items-center justify-center border border-gold/25 text-white/70 hover:border-gold/50 hover:text-gold-light transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+              aria-label="Página anterior"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <div className="flex flex-col items-center">
+              <span className="text-gold-light text-xs tracking-[0.25em] uppercase" style={{ fontFamily: 'Cormorant Garamond,serif' }}>
+                Página {currentPage + 1} de {pageCount}
+              </span>
+              <span className="text-white/30 text-[10px] tracking-widest mt-0.5" style={{ fontFamily: 'Sora,sans-serif' }}>
+                {currentPage * perPage + 1}–{Math.min((currentPage + 1) * perPage, visible.length)} de {visible.length}
+              </span>
+            </div>
+            <button
+              onClick={() => setPage(Math.min(pageCount - 1, currentPage + 1))}
+              disabled={currentPage === pageCount - 1}
+              className="w-10 h-10 rounded-full glass flex items-center justify-center border border-gold/25 text-white/70 hover:border-gold/50 hover:text-gold-light transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+              aria-label="Página siguiente"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </motion.div>
+        )}
+
         <div className="flex flex-col items-center gap-3 mt-12 mb-2">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -288,7 +330,7 @@ export default function Collage({ photos = PLACEHOLDER_PHOTOS, onNext, onPrev })
       </div>
 
       <AnimatePresence>
-        {selected !== null && visible[selected] && (
+        {selected !== null && pagedVisible[selected] && (
           <motion.div
             className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6"
             initial={{ opacity: 0 }}
@@ -339,19 +381,19 @@ export default function Collage({ photos = PLACEHOLDER_PHOTOS, onNext, onPrev })
               transition={springs.gentle}
             >
               <img
-                src={visible[selected].src}
-                alt={visible[selected].title}
+                src={pagedVisible[selected].src}
+                alt={pagedVisible[selected].title}
                 decoding="async"
                 className="max-w-full max-h-[72vh] object-contain rounded-xl border border-gold/20 shadow-[0_24px_80px_rgba(0,0,0,0.6),0_0_60px_rgba(139,0,0,0.15)]"
               />
               <div className="mt-4 text-center">
                 <p className="text-white/95 text-base sm:text-lg" style={{ fontFamily: 'Cormorant Garamond,serif', letterSpacing: '0.04em' }}>
-                  {visible[selected].title}
+                  {pagedVisible[selected].title}
                 </p>
                 <p className="text-gold-light text-[10px] sm:text-xs tracking-[0.22em] uppercase mt-1" style={{ fontFamily: 'Cormorant Garamond,serif' }}>
                   <FlowerIcon className="w-3 h-3 inline-block mr-1.5 -mt-0.5" />
-                  {TAG_LABELS[visible[selected].tag] || visible[selected].tag}
-                  <span className="text-white/30 ml-2">· {selected + 1} / {visible.length}</span>
+                  {TAG_LABELS[pagedVisible[selected].tag] || pagedVisible[selected].tag}
+                  <span className="text-white/30 ml-2">· {selected + 1} / {pagedVisible.length}</span>
                 </p>
               </div>
             </motion.div>
