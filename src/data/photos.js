@@ -1,21 +1,20 @@
-// COLLAGE FINAL
-// Array de rutas de imágenes (colócalas en /public/ o usa URLs externas)
-// Se recomienda máximo 40 fotos para no sobrecargar el collage
+﻿// COLLAGE FINAL
+// Fotos optimizadas en /public/recuerdos/
 
 const photos = [
-  '/puzzle-main.jpg',
-  '/puzzle-main.jpg',
-  '/puzzle-main.jpg',
-  '/puzzle-main.jpg',
-  '/puzzle-main.jpg',
-  '/puzzle-main.jpg',
-  '/puzzle-main.jpg',
-  '/puzzle-main.jpg',
-  '/puzzle-main.jpg',
-  '/puzzle-main.jpg',
-  '/puzzle-main.jpg',
-  '/puzzle-main.jpg',
-  '/puzzle-main.jpg',
+  '/recuerdos/recuerdo_001.jpg',
+  '/recuerdos/recuerdo_002.jpg',
+  '/recuerdos/recuerdo_003.jpg',
+  '/recuerdos/recuerdo_004.jpg',
+  '/recuerdos/recuerdo_005.jpg',
+  '/recuerdos/recuerdo_006.jpg',
+  '/recuerdos/recuerdo_007.jpg',
+  '/recuerdos/recuerdo_008.jpg',
+  '/recuerdos/recuerdo_009.jpg',
+  '/recuerdos/recuerdo_010.jpg',
+  '/recuerdos/recuerdo_011.jpg',
+  '/recuerdos/recuerdo_012.jpg',
+  '/recuerdos/recuerdo_013.jpg',
 ]
 
 export default photos
