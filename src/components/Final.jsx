@@ -13,19 +13,19 @@ const HERO = {
 const DECLARATION = `No fue un rayo, fue una constelación entera encendida de golpe. Como si cada estrella que alguna vez existió decidiera brillar al mismo tiempo solo para recordarnos que lo más extraordinario de la vida no se busca, se reconoce.`
 
 const TIMELINE = [
-  { date: 'Primavera, 2019', title: 'El primer encuentro', text: 'Una fiesta cualquiera, una conversación que no debería haber durado más de cinco minutos pero se extendió hasta el amanecer. El mundo se redujo a dos sillas y la distancia justa entre ellas.' },
-  { date: 'Verano, 2019', title: 'La primera carta', text: 'Tres páginas escritas a mano en un papel que casi no merecía tantas palabras. Pero las palabras no eligieron el papel, eligieron a quien las iba a leer.' },
-  { date: 'Invierno, 2020', title: 'La primera tormenta juntos', text: 'El mundo se cerraba afuera pero adentro se abría algo que no teníamos nombre. Aprendimos que la verdadera cercanía no se mide en distancia sino en silencios compartidos.' },
-  { date: 'Otoño, 2021', title: 'El viaje que lo cambió todo', text: 'Mil kilómetros en carretera, un mapa que no necesitábamos, y la certeza de que el destino no era un lugar sino la persona que tenías al lado.' },
-  { date: 'Primavera, 2024', title: 'La promesa', text: 'Bajo un cielo que alguien más allá habría llamado coincidencia, dijimos las palabras que siempre supimos ciertas. No fue un acuerdo, fue un reconocimiento.' },
+  { date: 'Octubre, 2024', title: 'El primer encuentro', text: 'La primera foto juntos: el comienzo de todo.' },
+  { date: 'Enero, 2025', title: 'La primera carta', text: 'Palabras que guardamos para siempre.' },
+  { date: 'Marzo, 2025', title: 'La primera tormenta juntos', text: 'Aprendimos que juntos todo se vuelve más fácil.' },
+  { date: 'Junio, 2025', title: 'El viaje que lo cambió todo', text: 'Mil kilómetros y la certeza de que el destino eras tú.' },
+  { date: 'Agosto, 2026', title: 'La promesa', text: 'Las palabras que siempre supimos ciertas.' },
 ]
 
 const GALLERY = [
-  { src: 'https://picsum.photos/seed/love-golden-1/800/800.jpg', alt: 'Momento juntos' },
-  { src: 'https://picsum.photos/seed/love-dusk-2/400/400.jpg', alt: 'Atardecer' },
-  { src: 'https://picsum.photos/seed/love-warm-3/400/400.jpg', alt: 'Abrazo' },
-  { src: 'https://picsum.photos/seed/love-night-4/400/400.jpg', alt: 'Noche juntos' },
-  { src: 'https://picsum.photos/seed/love-road-5/400/400.jpg', alt: 'Camino' },
+  { src: '/recuerdos/recuerdo_001.jpg', alt: 'Momento juntos' },
+  { src: '/recuerdos/recuerdo_002.jpg', alt: 'Atardecer' },
+  { src: '/recuerdos/recuerdo_003.jpg', alt: 'Abrazo' },
+  { src: '/recuerdos/recuerdo_004.jpg', alt: 'Noche juntos' },
+  { src: '/recuerdos/recuerdo_005.jpg', alt: 'Camino' },
 ]
 
 export default function Final({ onPrev, onReset }) {
@@ -174,7 +174,7 @@ export default function Final({ onPrev, onReset }) {
           </div>
           {onReset && (
             <motion.button initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.5 }} onClick={onReset} className="mt-10 glass px-6 py-3 rounded-full text-white/60 text-xs tracking-[0.2em] uppercase hover:text-white hover:border-crimson/30 border border-white/10 transition-colors" style={{ fontFamily: 'Cormorant Garamond,serif' }}>
-              Volver al inicio ♡
+              Volver al inicio <Heart className="w-4 h-4 inline-block ml-1" />
             </motion.button>
           )}
         </footer>
