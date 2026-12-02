@@ -140,7 +140,7 @@ export default function MemoryLane({ memories: _memories = PLACEHOLDER_MEMORIES,
             </p>
             <div className="relative w-full max-w-full">
                 <div className="glass glass-refraction rounded-2xl overflow-hidden w-full border border-gold/20 shadow-[0_0_70px_rgba(212,175,55,0.10),0_20px_60px_rgba(0,0,0,0.5)]">
-                  <div className="w-full relative" style={{ aspectRatio: sliderAspect }}>
+                  <div className="relative mx-auto" style={{ aspectRatio: sliderAspect, maxHeight: '70vh', width: 'auto', maxWidth: '100%' }}>
                     {imageEntries.length > 0 && (
                     <Suspense fallback={<div className="w-full h-full bg-[#0a0a0f] animate-pulse" />}>
                       <MorphSlider
