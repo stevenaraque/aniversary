@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, lazy, Suspense, useMemo, useRef } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { ChevronLeft, ChevronRight, X, Camera, BookOpen, Mail, Lock, Unlock, ArrowLeft } from 'lucide-react'
 import { BatIcon, FlowerIcon } from './Icons'
 import { springs } from '../lib/motion-tokens'
+
+const MorphSlider = lazy(() => import('./MorphSlider'))
 
 const PLACEHOLDER_MEMORIES = [
   { type: 'image', src: '/puzzle-main.jpg', caption: 'Nuestro disfraz de piratas — esa noche reímos hasta que nos dolió la panza.' },
@@ -11,25 +13,6 @@ const PLACEHOLDER_MEMORIES = [
   { type: 'video', src: '', caption: 'Video especial — nuestro baile improvisado en la sala.' },
   { type: 'image', src: '/puzzle-main.jpg', caption: 'Otro recuerdo bonito — y los que nos faltan por crear.' },
 ]
-
-function SwipeableCard({ children, onSwipeLeft, onSwipeRight }) {
-  // Usamos motion.div con drag para swipe - simplificado sin useMotionValue para no romper container
-  return (
-    <motion.div
-      drag="x"
-      dragDirectionLock
-      dragConstraints={{ left: 0, right: 0 }}
-      dragElastic={0.28}
-      onDragEnd={(_, info) => {
-        if (info.offset.x > 80 || info.velocity.x > 400) onSwipeRight()
-        if (info.offset.x < -80 || info.velocity.x < -400) onSwipeLeft()
-      }}
-      className="w-full"
-    >
-      {children}
-    </motion.div>
-  )
-}
 
 const LS_KEY = 'aniversary:memoryLane:read'
 export default function MemoryLane({ memories: _memories = PLACEHOLDER_MEMORIES, onNext, onPrev }) {
@@ -62,12 +45,39 @@ export default function MemoryLane({ memories: _memories = PLACEHOLDER_MEMORIES,
   useEffect(() => {
     try { localStorage.setItem(LS_KEY, JSON.stringify([...readSet])) } catch {}
   }, [readSet])
+  useEffect(() => {
+    if (!showDesc && !showLightbox) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') { setShowDesc(false); setShowLightbox(false) }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [showDesc, showLightbox])
   const handleShowDesc = () => { setReadSet(prev => { const n = new Set(prev); n.add(current); return n }); setShowDesc(true) }
   const handleResetProgress = () => { setReadSet(new Set()); try { localStorage.removeItem(LS_KEY) } catch {} }
 
-  const next = () => { setCurrent((c) => (c + 1) % memories.length); setShowDesc(false) }
-  const prev = () => { setCurrent((c) => (c - 1 + memories.length) % memories.length); setShowDesc(false) }
+  const next = () => { const t = (current + 1) % memories.length; setCurrent(t); setShowDesc(false); goEngineTo(t) }
+  const prev = () => { const t = (current - 1 + memories.length) % memories.length; setCurrent(t); setShowDesc(false); goEngineTo(t) }
   const currentMemory = memories[current]
+
+  // Slider WebGL: solo imágenes con src (los videos conservan placeholder).
+  const engineRef = useRef(null)
+  const imageEntries = useMemo(() => (
+    memories
+      .map((m, memIdx) => ({ image: m.src, caption: m.caption, memIdx }))
+      .filter((e) => memories[e.memIdx].type === 'image' && e.image)
+  ), [memories])
+  const sliderPos = imageEntries.findIndex((e) => e.memIdx === current)
+  const goEngineTo = (memIdx) => {
+    const pos = imageEntries.findIndex((e) => e.memIdx === memIdx)
+    if (pos >= 0) requestAnimationFrame(() => engineRef.current?.goToIndex(pos))
+  }
+  const handleSliderIndex = (i) => {
+    const e = imageEntries[i]
+    if (!e) return
+    setCurrent(e.memIdx)
+    setShowDesc(false)
+  }
 
   return (
     <motion.div className="main-wrapper min-h-[100dvh] relative overflow-visible flex flex-col items-center justify-center py-8 sm:py-10 bg-transparent" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}>
@@ -119,20 +129,37 @@ export default function MemoryLane({ memories: _memories = PLACEHOLDER_MEMORIES,
               <span>Desliza</span><span className="hidden sm:inline">o usa flechas</span><ChevronRight className="w-3 h-3 text-white/20" />
             </p>
             <div className="relative w-full max-w-full">
-              <SwipeableCard onSwipeLeft={next} onSwipeRight={prev}>
-                <motion.div key={current} className="glass glass-refraction rounded-2xl overflow-hidden cursor-pointer group w-full" initial={{opacity:0, scale:0.97}} animate={{opacity:1, scale:1}} exit={{opacity:0, scale:0.97}} transition={springs.gentle} onClick={() => { if (currentMemory.type !== 'video' && currentMemory.src) setShowLightbox(true) }}>
-                  {currentMemory.type==='video' ? (
-                    <div className="bg-deep-black/50 flex items-center justify-center relative w-full p-8">
-                      <div className="w-16 h-16 rounded-full bg-crimson/10 flex items-center justify-center"><Camera className="w-8 h-8 text-crimson/30" /></div>
-                    </div>
-                  ) : (
-                    <img src={currentMemory.src} alt={currentMemory.caption} decoding="async" className="w-full h-auto object-contain max-h-[65vh] sm:max-h-[60vh]" />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-                </motion.div>
-              </SwipeableCard>
-              <button onClick={prev} className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full glass text-white flex items-center justify-center hover:bg-crimson/20 transition-colors z-10" aria-label="Anterior"><ChevronLeft className="w-5 h-5" /></button>
-              <button onClick={next} className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full glass text-white flex items-center justify-center hover:bg-crimson/20 transition-colors z-10" aria-label="Siguiente"><ChevronRight className="w-5 h-5" /></button>
+                <div className="glass glass-refraction rounded-2xl overflow-hidden w-full border border-gold/20 shadow-[0_0_70px_rgba(212,175,55,0.10),0_20px_60px_rgba(0,0,0,0.5)]">
+                  <div className="w-full aspect-[4/3] sm:aspect-[16/10] relative">
+                    {imageEntries.length > 0 && (
+                    <Suspense fallback={<div className="w-full h-full bg-[#0a0a0f] animate-pulse" />}>
+                      <MorphSlider
+                        items={imageEntries}
+                        startIndex={sliderPos}
+                        engineRef={engineRef}
+                        onIndexChange={handleSliderIndex}
+                        onTap={() => { if (currentMemory.src) setShowLightbox(true) }}
+                        transition="melt"
+                        duration={1.6}
+                        intensity={0.35}
+                        aberration={0.25}
+                        drift={0.25}
+                        overlayColor="#0b0510"
+                        showCaptions
+                        active={sliderPos >= 0}
+                      />
+                    </Suspense>
+                    )}
+                    {sliderPos < 0 && (
+                      <div className="absolute inset-0 bg-[#0a0a0f]/95 flex items-center justify-center">
+                        <div className="w-16 h-16 rounded-full bg-crimson/10 flex items-center justify-center"><Camera className="w-8 h-8 text-crimson/30" /></div>
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+                  </div>
+                </div>
+              <button onClick={prev} className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full glass text-white flex items-center justify-center border border-gold/25 hover:border-gold/50 hover:bg-gold/10 hover:text-gold-light transition-colors z-10 shadow-[0_0_20px_rgba(0,0,0,0.4)]" aria-label="Anterior"><ChevronLeft className="w-5 h-5" /></button>
+              <button onClick={next} className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full glass text-white flex items-center justify-center border border-gold/25 hover:border-gold/50 hover:bg-gold/10 hover:text-gold-light transition-colors z-10 shadow-[0_0_20px_rgba(0,0,0,0.4)]" aria-label="Siguiente"><ChevronRight className="w-5 h-5" /></button>
             </div>
             <p className="text-white/40 text-xs sm:text-sm italic mt-3 text-center lg:hidden">Desliza o usa flechas</p>
           </div>
@@ -144,10 +171,10 @@ export default function MemoryLane({ memories: _memories = PLACEHOLDER_MEMORIES,
       {/* Sub-ventana descripción — compacta, nunca ancho completo */}
       <AnimatePresence>
         {showDesc && (
-          <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setShowDesc(false)}>
+          <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-label="Historia del recuerdo" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setShowDesc(false)}>
             <div className="absolute inset-0 bg-black/70" />
             <motion.div className="relative glass glass-prominent rounded-2xl p-6 sm:p-7 w-[92vw] sm:w-full max-w-[420px] max-h-[75vh] overflow-auto shadow-[0_20px_60px_rgba(0,0,0,0.5)]" initial={{scale:0.9,y:20}} animate={{scale:1,y:0}} exit={{scale:0.9,opacity:0}} transition={springs.gentle} onClick={e=>e.stopPropagation()}>
-              <button onClick={()=>setShowDesc(false)} className="absolute top-3 right-3 w-8 h-8 rounded-full glass flex items-center justify-center hover:bg-white/10"><X className="w-4 h-4 text-white/60" /></button>
+              <button onClick={()=>setShowDesc(false)} aria-label="Cerrar" className="absolute top-3 right-3 w-8 h-8 rounded-full glass flex items-center justify-center hover:bg-white/10"><X className="w-4 h-4 text-white/60" /></button>
               <div className="flex items-center gap-2 mb-4 text-gold/50 text-xs tracking-[0.2em] uppercase"><BookOpen className="w-4 h-4" /> Recuerdo {current+1} de {memories.length} {readSet.has(current) ? '✓' : ''}</div>
               <p className="text-white/90 text-base sm:text-[17px] leading-relaxed text-center" style={{fontFamily:'Cormorant Garamond,serif'}}>{currentMemory.caption}</p>
             </motion.div>
@@ -157,10 +184,10 @@ export default function MemoryLane({ memories: _memories = PLACEHOLDER_MEMORIES,
 
       <AnimatePresence>
         {showLightbox && currentMemory.src && (
-          <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setShowLightbox(false)}>
+          <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Imagen ampliada" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setShowLightbox(false)}>
             <div className="absolute inset-0 bg-black/90" />
-            <button className="absolute top-6 right-6 w-10 h-10 rounded-full glass text-white flex items-center justify-center z-10" onClick={()=>setShowLightbox(false)}><X className="w-5 h-5" /></button>
-            <motion.img src={currentMemory.src} alt={currentMemory.caption} decoding="async" className="max-w-full max-h-[85vh] object-contain rounded-2xl z-10 max-w-[90vw]" initial={{scale:0.9,opacity:0}} animate={{scale:1,opacity:1}} exit={{scale:0.9,opacity:0}} transition={springs.gentle} />
+            <button className="absolute top-6 right-6 w-10 h-10 rounded-full glass text-white flex items-center justify-center z-10" aria-label="Cerrar" onClick={()=>setShowLightbox(false)}><X className="w-5 h-5" /></button>
+            <motion.img src={currentMemory.src} alt={currentMemory.caption} decoding="async" className="max-w-[90vw] max-h-[85vh] object-contain rounded-2xl z-10" initial={{scale:0.9,opacity:0}} animate={{scale:1,opacity:1}} exit={{scale:0.9,opacity:0}} transition={springs.gentle} />
           </motion.div>
         )}
       </AnimatePresence>

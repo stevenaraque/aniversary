@@ -10,6 +10,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules/three')) return 'three'
+          if (id.includes('node_modules/ogl')) return 'ogl'
           if (id.includes('node_modules/motion')) return 'motion'
           if (id.includes('node_modules/animejs')) return 'anime'
           if (id.includes('node_modules/react')) return 'vendor'

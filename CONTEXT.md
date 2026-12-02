@@ -196,3 +196,11 @@ Auditoría sección por sección: lo que trababa el navegador era cantidad de ca
 - **Sillas** `src/components/MesaFlight.jsx` (bloque tras el piso): 2 sillas enfrentadas en ±z (radio 4.35, leve yaw), madera clara `0x7A4A26` + cojín vino `0xA62639` (la madera oscura quedaba silueta). Patas/asiento/respaldo con travesaños. Decor (sin pick). Verificado en `c0.png`.
 - Lint 0/0, build OK.
 
+## Update 29-09-2026 — card paseo con morph WebGL (MorphSlider + ogl)
+- **Nuevo:** `src/components/MorphSlider.jsx` + `MorphSlider.css` (lazy chunk 15.7kB) + `ogl` 49.2kB chunk propio (`vite.config.js:13`). Transiciones melt/ripple/shear/swirl, drag pointer, tap→lightbox. SIN gsap: tween rAF propio (~70kB ahorrados).
+- **MemoryLane** solo card derecha: slider con imágenes de `memories.js` (videos conservan placeholder + overlay, engine persistente con `active` que pausa RAF sin destruir contexto). readSet/lightbox/desc/gate onNext intactos. Flechas ±1 por todas (gate exige leer videos) con `goToIndex` + cola `pendingIndex` (fix desync flechas rápidas), `announce` solo en `commit`, dir circular.
+- **Perf:** throttle 30fps, DPR cap 1.5, pausa `visibilitychange`, dispose total. CSP sin cambios (imágenes locales).
+- **Diseño v2 (29-09):** morph más suave (`duration` 1.35s, `intensity` 0.4, `aberration`/`drift` 0.25, viñeta vino `#0b0510`), marco gold hairline + glow, aspect cine `4/3→16/10`, caption Cormorant itálica con scrim (2 líneas), entrada `ms-enter`, flechas gold. Nota build: OOM transitorio del host — reintentar con `NODE_OPTIONS=--max-old-space-size=3072`.
+- **Diseño v3 (29-09):** morph 1.6s + `intensity` 0.35 + destello gold radial al cambiar (`ms-flash`, re-disparo con `key={index}`, apagado en reduced-motion).
+- Lint 0/0, build OK.
+
