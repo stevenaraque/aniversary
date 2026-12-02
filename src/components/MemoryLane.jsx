@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense, useMemo, useRef } from 'react'
+import { useState, useEffect, lazy, Suspense, useMemo, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { ChevronLeft, ChevronRight, X, Camera, BookOpen, Mail, Lock, Unlock, ArrowLeft } from 'lucide-react'
 import { BatIcon, FlowerIcon } from './Icons'
@@ -59,6 +59,16 @@ export default function MemoryLane({ memories: _memories = PLACEHOLDER_MEMORIES,
   const next = () => { const t = (current + 1) % memories.length; setCurrent(t); setShowDesc(false); goEngineTo(t) }
   const prev = () => { const t = (current - 1 + memories.length) % memories.length; setCurrent(t); setShowDesc(false); goEngineTo(t) }
   const currentMemory = memories[current]
+  const [sliderAspect, setSliderAspect] = useState(4 / 3)
+  const updateSliderAspect = useCallback((src) => {
+    if (!src) return
+    const img = new Image()
+    img.onload = () => {
+      if (img.naturalWidth && img.naturalHeight) setSliderAspect(img.naturalWidth / img.naturalHeight)
+    }
+    img.src = src
+  }, [])
+  useEffect(() => { updateSliderAspect(currentMemory?.src) }, [current, currentMemory?.src, updateSliderAspect])
 
   // Slider WebGL: solo imágenes con src (los videos conservan placeholder).
   const engineRef = useRef(null)
@@ -130,7 +140,7 @@ export default function MemoryLane({ memories: _memories = PLACEHOLDER_MEMORIES,
             </p>
             <div className="relative w-full max-w-full">
                 <div className="glass glass-refraction rounded-2xl overflow-hidden w-full border border-gold/20 shadow-[0_0_70px_rgba(212,175,55,0.10),0_20px_60px_rgba(0,0,0,0.5)]">
-                  <div className="w-full aspect-[4/3] sm:aspect-[16/10] relative">
+                  <div className="w-full relative" style={{ aspectRatio: sliderAspect }}>
                     {imageEntries.length > 0 && (
                     <Suspense fallback={<div className="w-full h-full bg-[#0a0a0f] animate-pulse" />}>
                       <MorphSlider

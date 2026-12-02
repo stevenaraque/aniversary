@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
+import { motion, AnimatePresence } from 'motion/react'
 import { X, ChevronLeft, ChevronRight, Camera, Music, ArrowLeft } from 'lucide-react'
 import { BatIcon, FlowerIcon } from './Icons'
 import { springs } from '../lib/motion-tokens'
+import photoMeta from '../data/photoMeta'
 
 const PLACEHOLDER_PHOTOS = [
   '/puzzle-main.jpg', '/puzzle-main.jpg', '/puzzle-main.jpg',
@@ -23,13 +24,6 @@ const TAG_LABELS = {
 }
 const FILTER_KEYS = ['all', ...TAGS]
 
-// Distribución de spans — orig estable (13 fotos = sin hueco, 12 = hueco 1 celda al final limpio)
-const SPANS = [
-  'span-2x2', 'span-1x1', 'span-1x1', 'span-1x2',
-  'span-2x1', 'span-1x1', 'span-1x1', 'span-2x2',
-  'span-1x1', 'span-1x2', 'span-3x1', 'span-1x1',
-  'span-1x1', 'span-2x1', 'span-2x2',
-]
 
 const TITLES = [
   'Amanecer en la cresta',
@@ -54,7 +48,7 @@ function buildItems(photos) {
     src,
     title: TITLES[i % TITLES.length],
     tag: TAGS[i % TAGS.length],
-    span: SPANS[i % SPANS.length],
+    colSpan: (photoMeta[src]?.span || 1),
   }))
 }
 
@@ -64,7 +58,7 @@ export default function Collage({ photos = PLACEHOLDER_PHOTOS, onNext, onPrev })
   const [page, setPage] = useState(0)
   const [selected, setSelected] = useState(null)
   const [isPressing, setIsPressing] = useState(false)
-  const reduceMotion = useReducedMotion()
+  const [gridEl, setGridEl] = useState(null)
 
   const handleMusicPress = useCallback(() => {
     if (isPressing) return
@@ -80,7 +74,7 @@ export default function Collage({ photos = PLACEHOLDER_PHOTOS, onNext, onPrev })
     [items, filter],
   )
 
-  const perPage = 12
+  const perPage = visible.length || 1
   const pageCount = Math.max(1, Math.ceil(visible.length / perPage))
   const currentPage = Math.min(page, pageCount - 1)
   const total = visible.length
@@ -88,6 +82,36 @@ export default function Collage({ photos = PLACEHOLDER_PHOTOS, onNext, onPrev })
     () => visible.slice(currentPage * perPage, (currentPage + 1) * perPage),
     [visible, currentPage, perPage],
   )
+
+  useEffect(() => {
+    const grid = gridEl
+    if (!grid) return
+    const MODULE = 10
+    const GAP = 10
+    const unit = MODULE + GAP
+    let raf = 0
+    const resize = () => {
+      for (const item of grid.children) {
+        const img = item.querySelector('img')
+        const ratio = (img && img.naturalWidth > 0)
+          ? img.naturalWidth / img.naturalHeight
+          : (photoMeta[img?.getAttribute('src')]?.w / photoMeta[img?.getAttribute('src')]?.h) || 1
+        const span = Math.max(2, Math.ceil((item.clientWidth / ratio + GAP) / unit))
+        item.style.gridRowEnd = `span ${span}`
+      }
+    }
+    const schedule = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(resize)
+    }
+    const ro = new ResizeObserver(schedule)
+    ro.observe(grid)
+    schedule()
+    return () => {
+      ro.disconnect()
+      cancelAnimationFrame(raf)
+    }
+  }, [gridEl, pagedVisible])
   const goPrev = useCallback(() => setSelected((s) => (s - 1 + pagedVisible.length) % pagedVisible.length), [pagedVisible.length])
   const goNextPhoto = useCallback(() => setSelected((s) => (s + 1) % pagedVisible.length), [pagedVisible.length])
   const close = useCallback(() => setSelected(null), [])
@@ -108,11 +132,6 @@ export default function Collage({ photos = PLACEHOLDER_PHOTOS, onNext, onPrev })
     }
   }, [selected, close, goPrev, goNextPhoto])
 
-  const minH = (cls) => {
-    if (cls === 'span-2x2' || cls === 'span-1x2') return 'min-h-[200px] sm:min-h-[260px] lg:min-h-[320px]'
-    return 'min-h-[140px] sm:min-h-[170px] lg:min-h-[200px]'
-  }
-
   return (
     <motion.div
       className="main-wrapper min-h-[100dvh] relative flex flex-col items-center py-6 sm:py-10 pb-16 sm:pb-20"
@@ -127,13 +146,16 @@ export default function Collage({ photos = PLACEHOLDER_PHOTOS, onNext, onPrev })
         </button>
       )}
       <style>{`
-        .collage-grid{display:grid;gap:10px;grid-auto-flow:dense;grid-template-columns:repeat(1,minmax(0,1fr))}
-        @media(min-width:640px){.collage-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
-        @media(min-width:768px){.collage-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-        @media(min-width:1024px){.collage-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
-        .collage-item{position:relative;border-radius:14px;overflow:hidden;cursor:pointer;isolation:isolate;background:#0a0a0f}
+        .collage-grid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:10px;grid-auto-flow:dense;contain:layout style}
+@media(min-width:768px){.collage-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1024px){.collage-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+        @media(min-width:640px){}
+        @media(min-width:768px){}
+        @media(min-width:1024px){}
+        .collage-item{position:relative;overflow:hidden;border-radius:8px;background:#1e1e26;contain:layout paint style}
         .collage-item:hover{z-index:5}
-        .collage-item img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .55s cubic-bezier(.16,1,.3,1),filter .45s ease;will-change:transform}
+        .collage-item img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .4s ease,transform .35s ease}
+.collage-item img.loaded{opacity:1}
         .collage-item:hover img{transform:scale(1.06);filter:brightness(.72)}
         .collage-item .overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(5,5,5,.88) 100%);opacity:0;transition:opacity .35s ease;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;pointer-events:none}
         .collage-item:hover .overlay{opacity:1}
@@ -236,7 +258,8 @@ export default function Collage({ photos = PLACEHOLDER_PHOTOS, onNext, onPrev })
         <motion.div
           className="collage-grid w-full mb-4"
           key={filter}
-          initial={reduceMotion ? false : { opacity: 0.4 }}
+          ref={setGridEl}
+          initial={{ opacity: 0.4 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.35 }}
         >
@@ -245,14 +268,23 @@ export default function Collage({ photos = PLACEHOLDER_PHOTOS, onNext, onPrev })
               <motion.div
                 key={`${filter}-${item.id}`}
                 layout
-                className={`collage-item ${item.span} ${minH(item.span)}`}
+                className="collage-item"
                 initial={{ opacity: 0, y: 18, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ ...springs.gentle, delay: Math.min(i * 0.04, 0.4) }}
                 onClick={() => setSelected(i)}
               >
-                <img src={item.src} alt={item.title} loading="lazy" decoding="async" />
+                <img
+                    src={item.src}
+                    alt={item.title}
+                    width={photoMeta[item.src]?.w || 800}
+                    height={photoMeta[item.src]?.h || 600}
+                    data-ratio={photoMeta[item.src]?.w && photoMeta[item.src]?.h ? photoMeta[item.src].w / photoMeta[item.src].h : 1}
+                    loading="lazy"
+                    decoding="async"
+                    onLoad={(e) => e.currentTarget.classList.add('loaded')}
+                  />
                 <span className="corner" />
                 <span className="num">{String(item.id + 1).padStart(2, '0')}</span>
                 <div className="overlay">
