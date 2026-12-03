@@ -13,19 +13,23 @@ const HERO = {
 const DECLARATION = `No fue un rayo, fue una constelación entera encendida de golpe. Como si cada estrella que alguna vez existió decidiera brillar al mismo tiempo solo para recordarnos que lo más extraordinario de la vida no se busca, se reconoce.`
 
 const TIMELINE = [
-  { date: 'Octubre, 2024', title: 'El primer encuentro', text: 'La primera foto juntos: el comienzo de todo.' },
-  { date: 'Enero, 2025', title: 'La primera carta', text: 'Palabras que guardamos para siempre.' },
-  { date: 'Marzo, 2025', title: 'La primera tormenta juntos', text: 'Aprendimos que juntos todo se vuelve más fácil.' },
-  { date: 'Junio, 2025', title: 'El viaje que lo cambió todo', text: 'Mil kilómetros y la certeza de que el destino eras tú.' },
-  { date: 'Agosto, 2026', title: 'La promesa', text: 'Las palabras que siempre supimos ciertas.' },
+  { date: '26 de agosto de 2024', title: 'Donde empezó todo', text: 'Ese día nuestras voces se cruzaron por primera vez, aunque nuestra historia ya había empezado a escribirse en silencio dos días antes, en la feria de ciencias. Todavía guardo con muchísimo cariño el recuerdo de cuando te acercaste a preguntarme por mi proyecto de la mesa plegable, curiosa por saber si se caería al voltearla. Ese instante bastó para que le preguntara a Luna quién eras y ella me hablara de ti. No sé si fue casualidad o destino, pero en esos últimos meses del año ya empezaba a notarte cada vez más, como aquella vez en la cafetería cuando fuiste a comprar una empanada y me quedé mirándote, sin imaginar todo lo que íbamos a construir. Después de ese 26 de agosto te escribí por Instagram y todo fluyó con una naturalidad única. Hoy miro hacia atrás y entiendo que ese momento lo cambió todo, porque te convertiste en el amor de mi vida… o más bien, en mi vida entera.' },
+  { date: 'Septiembre – Diciembre de 2024', title: 'Cartas, flores eternas y la magia de conocernos', text: 'Fueron meses en los que cada día encontraba una nueva razón para quererte más. Aunque no guarde la fecha exacta de cada instante, nunca voy a olvidar la ilusión con la que te escribía cartas, te hacía dibujos y armaba flores eternas con mis propias manos, solo para verte sonreír y dejar un pedacito de mí contigo. También recuerdo con muchísima ternura los juegos interespecialidades; tenerte ahí viéndome jugar lo era todo para mí, incluso en esos momentos en los que me enojaba porque perdíamos algún partido. Ese cierre de año fue simplemente mágico: vivimos algo único, limpio y lleno de luz. Aunque existieran pequeños instantes difíciles, nada opacó lo hermoso que estábamos construyendo. Poder vernos aunque fuera un ratito en el Día de Velitas terminó de hacer inolvidable esa etapa que siempre voy a guardar en el corazón.' },
+  { date: 'Diciembre de 2024 – Abril de 2025', title: 'Elegirnos en cada paso y cada distancia', text: 'Esta temporada guardó momentos que terminaron de darle forma a lo que somos. Tenerte a mi lado en mi cumpleaños me hizo inmensamente feliz, incluso en medio de días difíciles en los que mi mente buscaba respuestas y me llevó en un viaje impulsivo a Bogotá; saber que me esperaste con el corazón abierto cuando volví es algo que nunca voy a dejar de agradecerte. También atravesamos esa mezcla dulce y difícil de pensar en tu programa de intercambio: aunque la idea de estar lejos me doliera, siempre tuve claro que amarte significaba apoyar cada uno de tus sueños. Sentimos esa nostalgia de cerca cuando viajaste a Bucaramanga para una boda; después de habernos acostumbrado a vernos todos los días, a salir y compartir cada tarde, esos días separados nos pesaron más de lo que imaginábamos, pero solo sirvieron para confirmar cuánto nos amábamos. A tu regreso llegaron nuevos comienzos: verte empezar a trabajar y volver a coincidir en un salón, esta vez estudiando inglés juntos. Así, entre reencuentros, aprendizaje y rutinas compartidas, nuestra historia como novios terminó de florecer en una de las etapas más hermosas de mi vida.' },
+  { date: 'Junio – Diciembre de 2025', title: 'La prueba de la distancia y el amor que no se rinde', text: 'Fueron meses intensos que pusieron a prueba la fuerza de lo nuestro, empezando por aquel mes y algunos días en los que viajaste a Estados Unidos. Fue el tiempo más largo que estuvimos lejos; aunque nuestras llamadas y mensajes intentaban acortar los kilómetros, la ausencia pesaba en cada rincón y mis días transcurrían entre el trabajo y el deseo constante de tenerte de vuelta. Cuando por fin regresaste, verte otra vez provocó en mí un estallido silencioso de emociones y nervios; quizá por fuera no supe expresar toda esa tormenta de alegría, pero por dentro mi corazón llevaba días esperándote. Al retomar nuestras salidas y nuestras charlas, también llegaron las dudas, las complicaciones y momentos difíciles que estuvieron a punto de quebrarlo todo. Sin embargo, si algo confirmé en esa etapa es que cuando amas de verdad, nunca te rindes. Elegí quedarme, sostener tu mano y estar presente tanto en las luces como en las sombras. Aunque el cierre de aquel año no haya sido sencillo ni perfecto, cada paso valió la pena con tal de hacerte sentir especial, cuidada y feliz.' },
+  { date: 'Enero 2026 – Actualidad', title: 'Elegirte cada día, mi Canelita', text: 'Empezamos este año con una nueva ilusión y un paso que me llenó de orgullo: verte entrar a la universidad en Tunja y mudarte allá para construir tu futuro. No te voy a negar que me costó tenerte lejos, pero sabía que debía ser fuerte por ti y por tus sueños. Por eso, cada vez que tenía la oportunidad, viajaba para verte, buscando que ningún kilómetro se sintiera más grande que lo nuestro. Fue un camino muy bonito porque, por encima de todo, siempre pude estar ahí para acompañarte. Aunque en algún momento volvieron los tropiezos y los días difíciles, hoy miro todo lo que hemos recorrido y puedo decirte con el alma en la mano que llego hasta aquí amándote cada día más, eligiéndote una y otra vez, y siendo completamente tuyo, mi Canelita. Y así será siempre: sin importar la distancia, el rumbo que tome la vida o incluso si algún día dejaras de amarme —algo que jamás quisiera que pasara—, mi corazón nunca va a dejar de amarte.' },
 ]
 
 const GALLERY = [
   { src: '/recuerdos/recuerdo_001.jpg', alt: 'Momento juntos' },
-  { src: '/recuerdos/recuerdo_002.jpg', alt: 'Atardecer' },
-  { src: '/recuerdos/recuerdo_003.jpg', alt: 'Abrazo' },
-  { src: '/recuerdos/recuerdo_004.jpg', alt: 'Noche juntos' },
-  { src: '/recuerdos/recuerdo_005.jpg', alt: 'Camino' },
+  { src: '/recuerdos/recuerdo_008.jpg', alt: 'Mirada' },
+  { src: '/recuerdos/recuerdo_015.jpg', alt: 'Atardecer' },
+  { src: '/recuerdos/recuerdo_022.jpg', alt: 'Abrazo' },
+  { src: '/recuerdos/recuerdo_030.jpg', alt: 'Camino' },
+  { src: '/recuerdos/recuerdo_038.jpg', alt: 'Sonrisa' },
+  { src: '/recuerdos/recuerdo_045.jpg', alt: 'Noche juntos' },
+  { src: '/recuerdos/recuerdo_052.jpg', alt: 'Recuerdo' },
+  { src: '/recuerdos/recuerdo_060.jpg', alt: 'Juntos' },
 ]
 
 export default function Final({ onPrev, onReset }) {
@@ -77,7 +81,7 @@ export default function Final({ onPrev, onReset }) {
         .final-tl-text { font-weight: 200; font-size: 0.9rem; color: rgba(232,220,200,0.68); line-height: 1.8; max-width: 550px; }
         .final-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 700px; margin: 0 auto; }
         .final-gallery-item { aspect-ratio: 1; overflow: hidden; border-radius: 2px; position: relative; cursor: pointer; border: 1px solid rgba(212,175,55,0.06); }
-        .final-gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+        /* 3x3 cuadrado perfecto: todos los items aspect-ratio 1, sin spans */
         .final-gallery-item img { width: 100%; height: 100%; object-fit: cover; filter: sepia(0.12) brightness(0.88) contrast(1.04) saturate(0.9); transition: filter 0.6s, transform 0.8s cubic-bezier(0.22,1,0.36,1); }
         .final-gallery-item:hover img { filter: sepia(0) brightness(0.98) contrast(1.08); transform: scale(1.04); }
         .final-gallery-item::after { content: ''; position: absolute; inset: 0; border: 1px solid rgba(220,20,60,0.08); border-radius: 2px; pointer-events: none; transition: border-color 0.4s, box-shadow 0.4s; }
@@ -90,8 +94,7 @@ export default function Final({ onPrev, onReset }) {
         .final-footer::before { content: ''; display: block; width: 40px; height: 1px; background: linear-gradient(90deg, transparent, #8b0000, #d4af37, transparent); margin: 0 auto 40px; }
         .final-footer-text { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-style: italic; font-size: 0.95rem; color: rgba(232,220,200,0.32); letter-spacing: 0.05em; }
         @media (max-width: 600px) {
-          .final-gallery { grid-template-columns: repeat(2, 1fr); }
-          .final-gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 1; aspect-ratio: 16/10; }
+          .final-gallery { grid-template-columns: repeat(3, 1fr); }
           .final-timeline { padding-left: 32px; }
           .final-tl-dot { left: -32px; }
           .final-section { padding: 70px 20px; }
@@ -128,7 +131,7 @@ export default function Final({ onPrev, onReset }) {
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={springs.gentle} className="final-label">Momentos que nos definieron</motion.div>
           <div className="final-timeline">
             {TIMELINE.map((item, i) => (
-              <motion.div key={i} initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ ...springs.gentle, delay: i * 0.12 }} className="final-tl-item">
+              <motion.div key={i} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ ...springs.gentle, delay: i * 0.12 }} className="final-tl-item">
                 <div className="final-tl-dot" />
                 <div className="final-tl-date">{item.date}</div>
                 <div className="final-tl-title">{item.title}</div>
